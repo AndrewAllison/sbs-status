@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-22T16:34:32.440Z",
+  "generatedAt": "2026-05-22T16:35:55.936Z",
   "results": [
     {
       "id": "api-dev-health",
@@ -8,7 +8,7 @@
       "kind": "http",
       "state": "ok",
       "message": "healthy",
-      "durationMs": 315,
+      "durationMs": 171,
       "url": "https://api-dev.startbenchsell.com/health",
       "hint": "CF Workers subrequest 1006 — see incident doc"
     },
@@ -19,7 +19,7 @@
       "kind": "http",
       "state": "ok",
       "message": "connected",
-      "durationMs": 333,
+      "durationMs": 606,
       "url": "https://api-dev.startbenchsell.com/health/db",
       "hint": "CF 1006 or Neon cold start — check cloudflarestatus.com first",
       "detail": {
@@ -28,7 +28,7 @@
         "dbClientMode": "neon-http",
         "dbTarget": "postgresql://***@ep-morning-frost-abx0grl2-pooler.eu-west-2.aws.neon.tech/neondb",
         "dbUrlExplicit": true,
-        "timestamp": "2026-05-22T16:34:32.075Z",
+        "timestamp": "2026-05-22T16:35:55.707Z",
         "environment": "development"
       }
     },
@@ -39,7 +39,7 @@
       "kind": "http",
       "state": "ok",
       "message": "healthy",
-      "durationMs": 186,
+      "durationMs": 412,
       "url": "https://api.startbenchsell.com/health"
     },
     {
@@ -49,7 +49,7 @@
       "kind": "http",
       "state": "ok",
       "message": "connected",
-      "durationMs": 463,
+      "durationMs": 597,
       "url": "https://api.startbenchsell.com/health/db",
       "detail": {
         "status": "healthy",
@@ -57,7 +57,7 @@
         "dbClientMode": "neon-http",
         "dbTarget": "postgresql://***@ep-red-star-ab5jn12a-pooler.eu-west-2.aws.neon.tech/neondb",
         "dbUrlExplicit": true,
-        "timestamp": "2026-05-22T16:34:32.188Z",
+        "timestamp": "2026-05-22T16:35:55.722Z",
         "environment": "production"
       }
     },
@@ -68,7 +68,7 @@
       "kind": "http",
       "state": "ok",
       "message": "HTTP 200",
-      "durationMs": 298,
+      "durationMs": 307,
       "url": "https://dev.startbenchsell.com/"
     },
     {
@@ -78,7 +78,7 @@
       "kind": "http",
       "state": "ok",
       "message": "HTTP 200",
-      "durationMs": 267,
+      "durationMs": 281,
       "url": "https://startbenchsell.com/"
     },
     {
@@ -88,7 +88,7 @@
       "kind": "statuspage",
       "state": "warn",
       "message": "minor: Minor Service Outage",
-      "durationMs": 335,
+      "durationMs": 495,
       "url": "https://www.cloudflarestatus.com/",
       "hint": "Workers 1006 incident playbook: https://github.com/AndrewAllison/sbs-v1/blob/dev/docs/incidents/2026-05-20-cloudflare-workers-subrequest-1006.md",
       "detail": {
@@ -104,7 +104,7 @@
       "kind": "statuspage",
       "state": "warn",
       "message": "minor: Partial System Degradation",
-      "durationMs": 511,
+      "durationMs": 777,
       "url": "https://status.clerk.com/",
       "detail": {
         "indicator": "minor",
@@ -119,7 +119,7 @@
       "kind": "http",
       "state": "ok",
       "message": "HTTP 200",
-      "durationMs": 748,
+      "durationMs": 759,
       "url": "https://neonstatus.com/",
       "hint": "Neon has no stable public JSON API here; open dashboard for region health"
     }
