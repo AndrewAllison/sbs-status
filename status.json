@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-05-22T16:34:32.440Z",
+  "results": [
+    {
+      "id": "api-dev-health",
+      "label": "API dev — GET /health",
+      "group": "sbs-api",
+      "kind": "http",
+      "state": "ok",
+      "message": "healthy",
+      "durationMs": 315,
+      "url": "https://api-dev.startbenchsell.com/health",
+      "hint": "CF Workers subrequest 1006 — see incident doc"
+    },
+    {
+      "id": "api-dev-db",
+      "label": "API dev — GET /health/db",
+      "group": "sbs-api",
+      "kind": "http",
+      "state": "ok",
+      "message": "connected",
+      "durationMs": 333,
+      "url": "https://api-dev.startbenchsell.com/health/db",
+      "hint": "CF 1006 or Neon cold start — check cloudflarestatus.com first",
+      "detail": {
+        "status": "healthy",
+        "database": "connected",
+        "dbClientMode": "neon-http",
+        "dbTarget": "postgresql://***@ep-morning-frost-abx0grl2-pooler.eu-west-2.aws.neon.tech/neondb",
+        "dbUrlExplicit": true,
+        "timestamp": "2026-05-22T16:34:32.075Z",
+        "environment": "development"
+      }
+    },
+    {
+      "id": "api-prod-health",
+      "label": "API prod — GET /health",
+      "group": "sbs-api",
+      "kind": "http",
+      "state": "ok",
+      "message": "healthy",
+      "durationMs": 186,
+      "url": "https://api.startbenchsell.com/health"
+    },
+    {
+      "id": "api-prod-db",
+      "label": "API prod — GET /health/db",
+      "group": "sbs-api",
+      "kind": "http",
+      "state": "ok",
+      "message": "connected",
+      "durationMs": 463,
+      "url": "https://api.startbenchsell.com/health/db",
+      "detail": {
+        "status": "healthy",
+        "database": "connected",
+        "dbClientMode": "neon-http",
+        "dbTarget": "postgresql://***@ep-red-star-ab5jn12a-pooler.eu-west-2.aws.neon.tech/neondb",
+        "dbUrlExplicit": true,
+        "timestamp": "2026-05-22T16:34:32.188Z",
+        "environment": "production"
+      }
+    },
+    {
+      "id": "player-dev",
+      "label": "Player dev (Pages)",
+      "group": "sbs-player",
+      "kind": "http",
+      "state": "ok",
+      "message": "HTTP 200",
+      "durationMs": 298,
+      "url": "https://dev.startbenchsell.com/"
+    },
+    {
+      "id": "player-prod",
+      "label": "Player prod (Pages)",
+      "group": "sbs-player",
+      "kind": "http",
+      "state": "ok",
+      "message": "HTTP 200",
+      "durationMs": 267,
+      "url": "https://startbenchsell.com/"
+    },
+    {
+      "id": "cloudflare-status",
+      "label": "Cloudflare platform",
+      "group": "vendor",
+      "kind": "statuspage",
+      "state": "warn",
+      "message": "minor: Minor Service Outage",
+      "durationMs": 335,
+      "url": "https://www.cloudflarestatus.com/",
+      "hint": "Workers 1006 incident playbook: https://github.com/AndrewAllison/sbs-v1/blob/dev/docs/incidents/2026-05-20-cloudflare-workers-subrequest-1006.md",
+      "detail": {
+        "indicator": "minor",
+        "openIncidents": [],
+        "watchedIncidents": []
+      }
+    },
+    {
+      "id": "clerk-status",
+      "label": "Clerk",
+      "group": "vendor",
+      "kind": "statuspage",
+      "state": "warn",
+      "message": "minor: Partial System Degradation",
+      "durationMs": 511,
+      "url": "https://status.clerk.com/",
+      "detail": {
+        "indicator": "minor",
+        "openIncidents": [],
+        "watchedIncidents": []
+      }
+    },
+    {
+      "id": "neon-status-page",
+      "label": "Neon status (HTML)",
+      "group": "reference",
+      "kind": "http",
+      "state": "ok",
+      "message": "HTTP 200",
+      "durationMs": 748,
+      "url": "https://neonstatus.com/",
+      "hint": "Neon has no stable public JSON API here; open dashboard for region health"
+    }
+  ],
+  "summary": {
+    "ok": 7,
+    "warn": 2,
+    "fail": 0,
+    "skip": 0
+  }
+}

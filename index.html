@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SBS status board</title><link rel="icon" href="data:,"><style>:root{color-scheme:dark;--bg: #0f1419;--surface: #1a2332;--border: #2d3a4f;--text: #e8eef7;--muted: #8b9cb3;--ok: #3dd68c;--warn: #f5c542;--fail: #f87171;--skip: #6b7a90;--accent: #5b9fd4;font-family:IBM Plex Sans,system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);line-height:1.45}a{color:var(--accent)}main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 3rem}header.page-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.75rem 1.5rem;margin-bottom:1.25rem;border-bottom:1px solid var(--border);padding-bottom:1rem}header.page-header h1{margin:0;font-size:1.35rem;font-weight:600;letter-spacing:-.02em}.meta{color:var(--muted);font-size:.85rem}.stale-banner{color:var(--warn);font-weight:600}.summary-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}.pill{font-size:.8rem;font-weight:600;padding:.25rem .65rem;border-radius:999px;border:1px solid var(--border);background:var(--surface)}.pill.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--border));color:var(--ok)}.pill.warn{border-color:color-mix(in srgb,var(--warn) 50%,var(--border));color:var(--warn)}.pill.fail{border-color:color-mix(in srgb,var(--fail) 50%,var(--border));color:var(--fail)}.pill.skip{color:var(--skip)}section.group{margin-bottom:1.75rem}section.group h2{margin:0 0 .65rem;font-size:.95rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}.check-row{display:grid;grid-template-columns:auto 1fr auto;gap:.75rem 1rem;align-items:start;padding:.75rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px}@media(max-width:640px){.check-row{grid-template-columns:auto 1fr}.check-row .duration{grid-column:2}}.badge{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.2rem .45rem;border-radius:4px;min-width:3.2rem;text-align:center}.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.badge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.badge.fail{background:color-mix(in srgb,var(--fail) 18%,transparent);color:var(--fail)}.badge.skip{background:color-mix(in srgb,var(--skip) 18%,transparent);color:var(--skip)}.check-label{font-weight:500}.check-message{color:var(--muted);font-size:.85rem;margin-top:.15rem;word-break:break-word}.check-hint{font-size:.78rem;margin-top:.35rem;color:var(--accent)}.duration{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}button.refresh{font:inherit;font-size:.85rem;cursor:pointer;padding:.4rem .85rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}button.refresh:hover{border-color:var(--accent)}.loading{color:var(--muted);padding:2rem 0}.footer-note{margin-top:2rem;font-size:.8rem;color:var(--muted)}
+</style></head> <body>  <main> <header class="page-header"> <div> <h1>SBS status board</h1> <p class="meta">
+Published on GitHub Pages — probes run from GitHub Actions (not
+          Cloudflare).
+</p> </div> <div class="toolbar"> <span class="meta" id="last-run">Loading…</span> <span class="meta stale-banner" id="stale-banner" hidden>Snapshot may be stale (probe &gt; 10 min old)</span> <button type="button" class="refresh" id="refresh-btn">Refresh</button> </div> </header> <div class="summary-pills" id="summary-pills"></div> <div id="board"></div> <p class="footer-note">
+Auto-refreshes every 60s. Snapshot:
+<a id="status-json-link" href="/sbs-status/status.json">status.json</a>. Add checks
+      in <code>apps/status-board/src/lib/checks.ts</code>. Re-run the
+<code>Status board Pages</code> workflow to publish a fresh probe. After
+      Cloudflare Workers subrequest outages, check
+<a href="https://www.cloudflarestatus.com/incidents/37szr7sz1t5r" target="_blank" rel="noopener noreferrer">CF status</a> and
+<code>docs/incidents/2026-05-20-cloudflare-workers-subrequest-1006.md</code>.
+</p> </main> <script>(function(){const statusJsonUrl = "/sbs-status/status.json";
+const staleMs = 600000;
+const groupOrder = ["vendor","sbs-api","sbs-player","local","reference"];
+const groupLabels = {"sbs-api":"SBS API","sbs-player":"Player (Pages)","local":"Local dev","vendor":"SaaS status","reference":"Reference"};
+
+    const REFRESH_MS = 60_000;
+
+    function escapeHtml(s) {
+      return s
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function isStale(generatedAt) {
+      const t = Date.parse(generatedAt);
+      if (Number.isNaN(t)) return true;
+      return Date.now() - t > staleMs;
+    }
+
+    function renderRow(row) {
+      const labelHtml = row.url
+        ? `<a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.label)}</a>`
+        : escapeHtml(row.label);
+      const hintHtml = row.hint
+        ? `<div class="check-hint">${escapeHtml(row.hint)}</div>`
+        : '';
+      return `<li class="check-row">
+        <span class="badge ${row.state}">${row.state}</span>
+        <div>
+          <div class="check-label">${labelHtml}</div>
+          <div class="check-message">${escapeHtml(row.message)}</div>
+          ${hintHtml}
+        </div>
+        <span class="duration">${row.durationMs}ms</span>
+      </li>`;
+    }
+
+    function renderBoard(data) {
+      const byGroup = {};
+      for (const r of data.results) {
+        (byGroup[r.group] ??= []).push(r);
+      }
+      const board = document.getElementById('board');
+      if (!board) return;
+      board.innerHTML = groupOrder
+        .map(group => {
+          const rows = byGroup[group];
+          if (!rows?.length) return '';
+          return `<section class="group">
+              <h2>${groupLabels[group] ?? group}</h2>
+              <ul class="check-list">${rows.map(renderRow).join('')}</ul>
+            </section>`;
+        })
+        .join('');
+    }
+
+    function renderSummary(data) {
+      const pills = document.getElementById('summary-pills');
+      if (!pills) return;
+      pills.innerHTML = `
+          <span class="pill ok">${data.summary.ok} ok</span>
+          <span class="pill warn">${data.summary.warn} warn</span>
+          <span class="pill fail">${data.summary.fail} fail</span>
+          <span class="pill skip">${data.summary.skip} skip</span>`;
+    }
+
+    async function refresh() {
+      const btn = document.getElementById('refresh-btn');
+      if (btn) btn.setAttribute('disabled', 'true');
+      try {
+        const res = await fetch(statusJsonUrl, { cache: 'no-store' });
+        if (!res.ok) {
+          document.getElementById('last-run').textContent =
+            `Failed to load snapshot (HTTP ${res.status})`;
+          return;
+        }
+        const data = await res.json();
+        document.getElementById('last-run').textContent =
+          `Last probe: ${data.generatedAt}`;
+        const staleEl = document.getElementById('stale-banner');
+        if (staleEl) staleEl.hidden = !isStale(data.generatedAt);
+        renderSummary(data);
+        renderBoard(data);
+      } finally {
+        if (btn) btn.removeAttribute('disabled');
+      }
+    }
+
+    document.getElementById('refresh-btn')?.addEventListener('click', refresh);
+    refresh();
+    setInterval(refresh, REFRESH_MS);
+  })();</script>  </body></html>
